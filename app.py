@@ -1,6 +1,7 @@
 from flask import Flask, render_template, redirect, request, url_for, session, jsonify
 from functools import wraps
 from werkzeug.utils import secure_filename
+import re
 import sqlite3
 import json
 import os
@@ -70,7 +71,9 @@ def delete_uploaded_image(image_path):
 
 
 def generate_id(text="item"):
-    safe_text = text.lower().strip().replace(" ", "_")
+    # Only word characters: a "/" (e.g. "Bar / Cocktails") or "#", "?" in an ID
+    # breaks the /api/.../<id> URLs, so the item can't be edited or deleted.
+    safe_text = re.sub(r"\W+", "_", text.lower()).strip("_") or "item"
     short_uuid = str(uuid.uuid4())[:8]
     return f"{safe_text}_{short_uuid}"
 
@@ -648,7 +651,7 @@ def add_category():
     return redirect_admin()
 
 
-@app.route("/api/categories/<category_id>", methods=["DELETE"])
+@app.route("/api/categories/<path:category_id>", methods=["DELETE"])
 @api_login_required
 def delete_category(category_id):
     conn = get_db()
@@ -752,7 +755,7 @@ def add_subcategory():
     return redirect_admin()
 
 
-@app.route("/api/subcategories/<subcategory_id>", methods=["DELETE"])
+@app.route("/api/subcategories/<path:subcategory_id>", methods=["DELETE"])
 @api_login_required
 def delete_subcategory(subcategory_id):
     conn = get_db()
@@ -849,7 +852,7 @@ def add_featured_item():
     return redirect(url_for("admin"))
 
 
-@app.route("/api/featured-items/<featured_id>", methods=["DELETE"])
+@app.route("/api/featured-items/<path:featured_id>", methods=["DELETE"])
 @api_login_required
 def delete_featured_item(featured_id):
     conn = get_db()
@@ -1069,7 +1072,7 @@ def add_item():
     return redirect_admin()
 
 
-@app.route("/api/items/<item_id>", methods=["GET"])
+@app.route("/api/items/<path:item_id>", methods=["GET"])
 @api_login_required
 def get_item(item_id):
     conn = get_db()
@@ -1086,7 +1089,7 @@ def get_item(item_id):
 
     return jsonify(row_to_item(item))
 
-@app.route("/api/items/<item_id>", methods=["PUT"])
+@app.route("/api/items/<path:item_id>", methods=["PUT"])
 @api_login_required
 def update_item(item_id):
     body = request.get_json(silent=True) or request.form
@@ -1176,7 +1179,7 @@ def update_item(item_id):
     )
 
 
-@app.route("/api/items/<item_id>/image", methods=["DELETE"])
+@app.route("/api/items/<path:item_id>/image", methods=["DELETE"])
 @api_login_required
 def delete_item_image(item_id):
     conn = get_db()
@@ -1204,7 +1207,7 @@ def delete_item_image(item_id):
     return jsonify({"message": "Item image deleted."})
 
 
-@app.route("/api/items/<item_id>", methods=["DELETE"])
+@app.route("/api/items/<path:item_id>", methods=["DELETE"])
 @api_login_required
 def delete_item(item_id):
     conn = get_db()

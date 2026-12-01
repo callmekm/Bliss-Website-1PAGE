@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const response = await fetch(`/api/categories/${categoryId}`, {
+            const response = await fetch(`/api/categories/${encodeURIComponent(categoryId)}`, {
                 method: "DELETE",
                 headers: { "Accept": "application/json" },
             });
@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 return;
             }
 
-            const response = await fetch(`/api/items/${itemId}`, {
+            const response = await fetch(`/api/items/${encodeURIComponent(itemId)}`, {
                 method: "DELETE",
                 headers: { "Accept": "application/json" },
             });
@@ -72,7 +72,7 @@ editItemButtons.forEach(function (button) {
     button.addEventListener("click", async function () {
         const itemId = button.dataset.itemId;
 
-        const response = await fetch(`/api/items/${itemId}`, {
+        const response = await fetch(`/api/items/${encodeURIComponent(itemId)}`, {
             method: "GET",
             headers: { "Accept": "application/json" },
         });
@@ -109,7 +109,7 @@ editItemButtons.forEach(function (button) {
             )
         );
 
-        const updateResponse = await fetch(`/api/items/${itemId}`, {
+        const updateResponse = await fetch(`/api/items/${encodeURIComponent(itemId)}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -142,7 +142,7 @@ document.querySelectorAll(".delete-featured-item").forEach(button => {
             return;
         }
 
-        const response = await fetch(`/api/featured-items/${id}`, {
+        const response = await fetch(`/api/featured-items/${encodeURIComponent(id)}`, {
             method: "DELETE",
             headers: { "Accept": "application/json" },
         });
@@ -218,7 +218,7 @@ document.querySelectorAll(".delete-featured-item").forEach(button => {
 
             if (!confirm(adminUi("confirmDeleteSubcategory", "Delete this subcategory?"))) return;
 
-            const res = await fetch(`/api/subcategories/${id}`, {
+            const res = await fetch(`/api/subcategories/${encodeURIComponent(id)}`, {
                 method: "DELETE"
             });
 
